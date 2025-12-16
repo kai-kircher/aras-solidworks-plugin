@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SolidWorksAras.SolidWorks</RootNamespace>
+    <AssemblyName>SolidWorksAras.SolidWorks</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SolidWorksAras.Core\SolidWorksAras.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SolidWorks Interop assemblies - these should be referenced from your SolidWorks installation -->
+    <!-- Typical location: C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist\ -->
+    <Reference Include="SolidWorks.Interop.sldworks">
+      <HintPath>$(SolidWorksInstallPath)\api\redist\SolidWorks.Interop.sldworks.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SolidWorks.Interop.swconst">
+      <HintPath>$(SolidWorksInstallPath)\api\redist\SolidWorks.Interop.swconst.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SolidWorks.Interop.swpublished">
+      <HintPath>$(SolidWorksInstallPath)\api\redist\SolidWorks.Interop.swpublished.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

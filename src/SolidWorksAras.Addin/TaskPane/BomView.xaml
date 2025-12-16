@@ -1,0 +1,172 @@
+<UserControl x:Class="SolidWorksAras.Addin.TaskPane.BomView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="350">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Section -->
+        <StackPanel Grid.Row="0" Margin="12,12,12,8">
+            <TextBlock Text="BOM Management" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Active Document: " Foreground="#666666"/>
+                <TextBlock Text="{Binding ActiveDocumentName}"
+                           TextTrimming="CharacterEllipsis"
+                           FontWeight="SemiBold"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Load BOM"
+                        Command="{Binding LoadBomCommand}"
+                        Padding="12,6"
+                        Margin="0,0,8,0"/>
+                <Button Content="Compare with Aras"
+                        Command="{Binding CompareWithArasCommand}"
+                        Padding="12,6"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- BOM Tree Section -->
+        <Border Grid.Row="1" BorderBrush="#E0E0E0" BorderThickness="0,1,0,1">
+            <DataGrid x:Name="BomGrid"
+                      ItemsSource="{Binding BomItems}"
+                      AutoGenerateColumns="False"
+                      SelectionMode="Single"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="0"
+                      RowHeaderWidth="0">
+                <DataGrid.Columns>
+                    <!-- Include in BOM checkbox -->
+                    <DataGridCheckBoxColumn Header="Include"
+                                            Binding="{Binding IncludeInBom, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="55"/>
+
+                    <!-- Component Name (with indentation for tree structure) -->
+                    <DataGridTemplateColumn Header="Component" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="{Binding IndentWidth}" />
+                                    <TextBlock Text="{Binding TreeIndicator}"
+                                               FontFamily="Consolas"
+                                               Foreground="#888888"
+                                               Margin="0,0,4,0"/>
+                                    <TextBlock Text="{Binding ComponentName}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Aras Part Number -->
+                    <DataGridTemplateColumn Header="Aras Part" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding ArasPartNumber}"
+                                               Visibility="{Binding HasArasMapping, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                    <TextBlock Text="(new)"
+                                               Foreground="#0078D4"
+                                               Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                    <Button Content="Map..."
+                                            Command="{Binding DataContext.MapComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="4,1"
+                                            FontSize="10"
+                                            Visibility="{Binding NeedsMapping, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- SW Quantity -->
+                    <DataGridTextColumn Header="SW Qty"
+                                        Binding="{Binding SwQuantity}"
+                                        IsReadOnly="True"
+                                        Width="50"/>
+
+                    <!-- Override Quantity (editable) -->
+                    <DataGridTextColumn Header="Qty"
+                                        Binding="{Binding OverrideQuantity, UpdateSourceTrigger=PropertyChanged}"
+                                        Width="45"/>
+
+                    <!-- Status indicator -->
+                    <DataGridTemplateColumn Header="" Width="24">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border ToolTip="{Binding StatusTooltip}">
+                                    <Ellipse Width="10" Height="10" Fill="{Binding StatusColor}"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Summary Panel -->
+        <Border Grid.Row="2" Background="#F5F5F5" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock FontSize="11" Foreground="#666666">
+                        <Run Text="Total: "/>
+                        <Run Text="{Binding TotalComponents, Mode=OneWay}"/>
+                        <Run Text=" components"/>
+                    </TextBlock>
+                    <TextBlock FontSize="11" Foreground="#666666">
+                        <Run Text="Included: "/>
+                        <Run Text="{Binding IncludedComponents, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock FontSize="11" Foreground="#666666">
+                        <Run Text="New: "/>
+                        <Run Text="{Binding NewComponents, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock FontSize="11" Foreground="#666666">
+                        <Run Text="Modified: "/>
+                        <Run Text="{Binding ModifiedComponents, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="3" Margin="12,8,12,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="Push to Aras"
+                    Command="{Binding PushToArasCommand}"
+                    Padding="12,10"
+                    Margin="0,0,4,0"
+                    Background="#0078D4"
+                    Foreground="White"
+                    BorderThickness="0"/>
+            <Button Grid.Column="1"
+                    Content="Pull from Aras"
+                    Command="{Binding PullFromArasCommand}"
+                    Padding="12,10"
+                    Margin="4,0,0,0"/>
+        </Grid>
+    </Grid>
+</UserControl>

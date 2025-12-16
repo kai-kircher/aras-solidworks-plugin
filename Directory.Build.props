@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Set this to your SolidWorks installation path, or define as environment variable -->
+    <SolidWorksInstallPath Condition="'$(SolidWorksInstallPath)' == ''">C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS</SolidWorksInstallPath>
+  </PropertyGroup>
+</Project>
