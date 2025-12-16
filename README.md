@@ -140,4 +140,4 @@ dotnet test
 
 ## License
 
-[Your license here]
+MIT
